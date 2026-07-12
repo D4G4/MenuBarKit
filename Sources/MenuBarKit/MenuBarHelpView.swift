@@ -2,9 +2,12 @@ import SwiftUI
 
 /// "Where's the icon?" help: explains how menu-bar icons hide behind the notch /
 /// overflow, how to recover them, and offers the app's fallback entry point.
+/// Themed via `config.theme`.
 struct MenuBarHelpView: View {
     let config: MenuBarHintConfig
     var onClose: () -> Void
+
+    private var t: MenuBarHintConfig.Theme { config.theme }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -27,9 +30,9 @@ struct MenuBarHelpView: View {
                 Spacer()
                 Button(action: onClose) {
                     Text("Got it").font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(config.onAccent)
+                        .foregroundStyle(t.onAccent)
                         .padding(.horizontal, 18).padding(.vertical, 7)
-                        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(config.accent))
+                        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(t.accent))
                 }
                 .buttonStyle(.plain)
                 .keyboardShortcut(.defaultAction)
@@ -37,29 +40,31 @@ struct MenuBarHelpView: View {
             .padding(.horizontal, 28).padding(.vertical, 14)
         }
         .frame(width: 540, height: 600)
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(t.background)
+        .foregroundStyle(t.primaryText)
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Where's the \(config.appName) icon?")
                 .font(.system(size: 22, weight: .bold))
+                .foregroundStyle(t.primaryText)
             Text("It's running — it may just be hidden in your menu bar.")
-                .font(.system(size: 13)).foregroundStyle(.secondary)
+                .font(.system(size: 13)).foregroundStyle(t.secondaryText)
         }
     }
 
     private func section(_ title: String, _ body: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.system(size: 14, weight: .semibold))
-            Text(body).font(.system(size: 13)).foregroundStyle(.primary.opacity(0.85))
+            Text(title).font(.system(size: 14, weight: .semibold)).foregroundStyle(t.primaryText)
+            Text(body).font(.system(size: 13)).foregroundStyle(t.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
     private var recovery: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("How to bring it back").font(.system(size: 14, weight: .semibold))
+            Text("How to bring it back").font(.system(size: 14, weight: .semibold)).foregroundStyle(t.primaryText)
             step(1, "Hold ⌘ (Command) and drag the \(config.appName) icon to the right of the notch — if your menu bar has room there.")
             step(2, "If the menu bar is full, quit a few other menu-bar apps to free space, or install a free menu-bar manager like Ice (icemenubar.app) to reveal hidden icons.")
         }
@@ -67,18 +72,18 @@ struct MenuBarHelpView: View {
 
     private func step(_ n: Int, _ text: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            Text("\(n)").font(.system(size: 12, weight: .bold)).foregroundStyle(config.onAccent)
-                .frame(width: 22, height: 22).background(Circle().fill(config.accent))
-            Text(text).font(.system(size: 13)).foregroundStyle(.primary.opacity(0.85))
+            Text("\(n)").font(.system(size: 12, weight: .bold)).foregroundStyle(t.onAccent)
+                .frame(width: 22, height: 22).background(Circle().fill(t.accent))
+            Text(text).font(.system(size: 13)).foregroundStyle(t.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
     private func fallbackSection(_ fallback: MenuBarHintConfig.Fallback) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("In the meantime").font(.system(size: 14, weight: .semibold))
+            Text("In the meantime").font(.system(size: 14, weight: .semibold)).foregroundStyle(t.primaryText)
             Text("\(config.appName) keeps running regardless — and you can reach it right here.")
-                .font(.system(size: 13)).foregroundStyle(.primary.opacity(0.85))
+                .font(.system(size: 13)).foregroundStyle(t.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
             Button(action: fallback.action) {
                 HStack(spacing: 8) {
@@ -86,9 +91,12 @@ struct MenuBarHelpView: View {
                     Text(fallback.label)
                 }
                 .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(t.primaryText)
                 .padding(.horizontal, 16).padding(.vertical, 8)
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .strokeBorder(t.primaryText.opacity(0.3), lineWidth: 1))
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.plain)
         }
     }
 }
